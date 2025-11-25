@@ -1,16 +1,20 @@
 # Cloudflare Workers configuration
-# This file will contain Worker settings, bindings, and environment variables
-
 name = "cf-ai-pulsewire"
 main = "src/index.js"
 compatibility_date = "2024-01-01"
 
-# Durable Objects configuration will be added here
-# [[durable_objects.bindings]]
-# name = "MEMORY"
-# class_name = "Memory"
+# Workers AI binding for Llama 3.3
+[ai]
+binding = "AI"
 
-# Workers AI binding will be added here
-# [ai]
-# binding = "AI"
+# Durable Objects configuration
+[[durable_objects.bindings]]
+name = "CHAT_MEMORY"
+class_name = "ChatMemory"
+script_name = "cf-ai-pulsewire"
+
+# Migration for Durable Object
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ChatMemory"]
 
