@@ -1,3 +1,35 @@
-<!-- Chat UI -->
-<!-- This file will contain the HTML structure for the chat interface -->
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>PulseWire Edge Chat</title>
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<div class="container">
+		<header>
+			<h1>⚡ PulseWire Edge Chat</h1>
+		</header>
+		
+		<div id="chat" class="chat-window"></div>
+		
+		<div class="input-bar">
+			<input 
+				type="text" 
+				id="user-input" 
+				placeholder="Type your message..." 
+				autocomplete="off"
+			>
+			<button id="send-btn">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+					<line x1="22" y1="2" x2="11" y2="13"></line>
+					<polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+				</svg>
+			</button>
+		</div>
+	</div>
+	
+	<script src="script.js"></script>
+</body>
+</html>
