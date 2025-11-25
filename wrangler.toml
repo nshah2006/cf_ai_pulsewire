@@ -1,0 +1,16 @@
+# Cloudflare Workers configuration
+# This file will contain Worker settings, bindings, and environment variables
+
+name = "cf-ai-pulsewire"
+main = "src/index.js"
+compatibility_date = "2024-01-01"
+
+# Durable Objects configuration will be added here
+# [[durable_objects.bindings]]
+# name = "MEMORY"
+# class_name = "Memory"
+
+# Workers AI binding will be added here
+# [ai]
+# binding = "AI"
+
