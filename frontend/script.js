@@ -29,14 +29,20 @@ function createThinkingMessage() {
 	messageDiv.className = 'message thinking';
 	messageDiv.id = 'thinking-message';
 	
+	const textSpan = document.createElement('span');
+	textSpan.textContent = 'Assistant is thinking';
+	textSpan.style.marginRight = '8px';
+	
 	const dotsDiv = document.createElement('div');
 	dotsDiv.className = 'thinking-dots';
+	dotsDiv.style.display = 'inline-flex';
 	
 	for (let i = 0; i < 3; i++) {
 		const dot = document.createElement('span');
 		dotsDiv.appendChild(dot);
 	}
 	
+	messageDiv.appendChild(textSpan);
 	messageDiv.appendChild(dotsDiv);
 	return messageDiv;
 }
@@ -58,7 +64,10 @@ function removeThinkingMessage() {
 
 // Helper function to scroll to bottom
 function scrollToBottom() {
-	chatWindow.scrollTop = chatWindow.scrollHeight;
+	// Use setTimeout to ensure DOM is updated before scrolling
+	setTimeout(() => {
+		chatWindow.scrollTop = chatWindow.scrollHeight;
+	}, 0);
 }
 
 // Helper function to set input state
@@ -122,8 +131,15 @@ async function sendMessage() {
 		// Remove thinking placeholder
 		removeThinkingMessage();
 		
-		// Show error message
-		addMessage('Sorry, I encountered an error. Please try again.', 'assistant');
+		// Show user-friendly error message
+		let errorMessage = 'Sorry, I encountered an error. Please try again.';
+		if (error.message && error.message.includes('Failed to fetch')) {
+			errorMessage = 'Network error: Could not connect to the server. Please check your connection.';
+		} else if (error.message && error.message.includes('HTTP error')) {
+			errorMessage = 'Server error: The request could not be processed. Please try again.';
+		}
+		
+		addMessage(errorMessage, 'assistant');
 		console.error('Error sending message:', error);
 	} finally {
 		// Re-enable input
