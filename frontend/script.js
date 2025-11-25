@@ -1,7 +1,7 @@
 // Frontend logic
 // Handles user interactions, API calls, and UI updates for the chat interface
 
-const WORKER_URL = "https://YOUR_WORKER_URL/api/chat";
+const WORKER_URL = "https://cf-ai-pulsewire.nirmalshah221.workers.dev/api/chat";
 
 // DOM elements
 const chatWindow = document.getElementById('chat');
