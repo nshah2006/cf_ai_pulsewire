@@ -1,6 +1,24 @@
 // Main Worker entry point
 // This file handles incoming HTTP requests and routes them to appropriate handlers
 
+// Constants
+const MAX_USER_INPUT_LENGTH = 1000;
+const MAX_HISTORY_MESSAGES = 20;
+
+// Helper function to create JSON responses with CORS headers
+function jsonResponse(data, status = 200) {
+	return new Response(
+		JSON.stringify(data),
+		{
+			status,
+			headers: {
+				'Content-Type': 'application/json',
+				'Access-Control-Allow-Origin': '*',
+			},
+		}
+	);
+}
+
 export default {
 	async fetch(request, env, ctx) {
 		const url = new URL(request.url);
@@ -22,20 +40,16 @@ export default {
 			try {
 				// Parse request body
 				const body = await request.json();
-				const userInput = body.user_input;
+				let userInput = body.user_input;
 
 				// Validate user input
 				if (!userInput || typeof userInput !== 'string' || userInput.trim() === '') {
-					return new Response(
-						JSON.stringify({ error: 'Missing or empty user_input' }),
-						{
-							status: 400,
-							headers: {
-								'Content-Type': 'application/json',
-								'Access-Control-Allow-Origin': '*',
-							},
-						}
-					);
+					return jsonResponse({ error: 'Missing or empty user_input' }, 400);
+				}
+
+				// Trim user input to maximum length
+				if (userInput.length > MAX_USER_INPUT_LENGTH) {
+					userInput = userInput.substring(0, MAX_USER_INPUT_LENGTH).trim();
 				}
 
 				// Get Durable Object stub with fixed ID
@@ -65,7 +79,12 @@ export default {
 					throw new Error('Failed to retrieve conversation history');
 				}
 
-				const history = await historyResponse.json();
+				let history = await historyResponse.json();
+
+				// Cap history to last N messages to avoid oversized context
+				if (history.length > MAX_HISTORY_MESSAGES) {
+					history = history.slice(-MAX_HISTORY_MESSAGES);
+				}
 
 				// Call Workers AI with Llama 3.3
 				const aiResponse = await env.AI.run('@cf/meta/llama-3.3-8b-instruct', {
@@ -101,42 +120,15 @@ export default {
 				}
 
 				// Return assistant response
-				return new Response(
-					JSON.stringify({ content: assistantText }),
-					{
-						status: 200,
-						headers: {
-							'Content-Type': 'application/json',
-							'Access-Control-Allow-Origin': '*',
-						},
-					}
-				);
+				return jsonResponse({ content: assistantText });
 			} catch (error) {
 				// Handle errors gracefully
 				console.error('Error processing chat request:', error);
-				return new Response(
-					JSON.stringify({ error: 'Internal server error', message: error.message }),
-					{
-						status: 500,
-						headers: {
-							'Content-Type': 'application/json',
-							'Access-Control-Allow-Origin': '*',
-						},
-					}
-				);
+				return jsonResponse({ error: 'Internal server error' }, 500);
 			}
 		}
 
 		// Return 404 for all other routes
-		return new Response(
-			JSON.stringify({ error: 'Not found' }),
-			{
-				status: 404,
-				headers: {
-					'Content-Type': 'application/json',
-					'Access-Control-Allow-Origin': '*',
-				},
-			}
-		);
+		return jsonResponse({ error: 'Not found' }, 404);
 	},
 };
