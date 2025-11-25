@@ -90,7 +90,7 @@ export default {
                 }
 
                 // Call Workers AI with Llama 3.3
-                const aiResponse = await env.AI.run('@cf/meta/llama-3.3-8b-instruct', {
+                const aiResponse = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
                     messages: history,
                 });
 
